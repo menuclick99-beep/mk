@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MenuClick - Cartas digitales interactivas de carga ultra rápida para restaurantes. Aumenta tus ventas, atrae turistas y dile adiós a los PDF lentos.">
+    <title>MenuClick | Cartas Digitales Interactivas para Restaurantes</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* === SYSTEM DESIGN TOKENS === */
+        :root {
+            --bg-dark: #070913;
+            --bg-dark-alt: #0d1124;
+            --bg-card: rgba(15, 23, 42, 0.45);
+            --bg-card-hover: rgba(30, 41, 59, 0.6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-color-hover: rgba(59, 130, 246, 0.3);
+            
+            --primary: #3b82f6;          /* Electric Blue */
+            --primary-glow: rgba(59, 130, 246, 0.35);
+            --primary-dark: #1d4ed8;
+            
+            --accent: #f59e0b;           /* Gold / Amber */
+            --accent-glow: rgba(245, 158, 11, 0.3);
+            --accent-dark: #d97706;
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            --green: #10b981;
+            --red: #ef4444;
+            
+            --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-fast: all 0.2s ease;
+            --shadow-premium: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+        }
+
+        /* === GLOBAL STYLES === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* === BACKGROUND GLOW DECORATIONS === */
+        .glow-blob {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-glow) 0%, rgba(59, 130, 246, 0) 70%);
+            z-index: -2;
+            pointer-events: none;
+            filter: blur(40px);
+            opacity: 0.6;
+        }
+
+        .glow-blob-accent {
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-glow) 0%, rgba(245, 158, 11, 0) 70%);
+            z-index: -2;
+            pointer-events: none;
+            filter: blur(50px);
+            opacity: 0.5;
+        }
+
+        /* === BUTTONS & ACCENTS === */
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(59, 130, 246, 0.5);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            color: #fff;
+            transform: translateY(-3px);
+        }
+
+        .badge-new {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        /* === HEADER / NAVBAR === */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(7, 9, 19, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition-smooth);
+        }
+
+        header.scrolled {
+            background: rgba(7, 9, 19, 0.92);
+            padding: 10px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-wrap img {
+            height: 42px;
+            width: auto;
+            border-radius: 50%;
+            background: #fff;
+            padding: 2px;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fff;
+            background: linear-gradient(135deg, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-link {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: var(--transition-fast);
+        }
+
+        .nav-link:hover {
+            color: #fff;
+        }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #000;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            transition: var(--transition-smooth);
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+            background: #ffb020;
+        }
+
+        /* === HERO SECTION === */
+        .hero {
+            position: relative;
+            padding: 180px 24px 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .hero .glow-blob {
+            top: 10%;
+            left: 25%;
+        }
+
+        .hero .glow-blob-accent {
+            bottom: 10%;
+            right: 20%;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            line-height: 1.15;
+            max-width: 900px;
+            margin-bottom: 24px;
+            color: #fff;
+            background: linear-gradient(to bottom, #fff 60%, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, var(--accent), #ffcf87);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            max-width: 650px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 60px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* === SMARTPHONE FRAME MOCKUP === */
+        .phone-container {
+            position: relative;
+            width: 310px;
+            height: 620px;
+            background: #111424;
+            border: 12px solid #222638;
+            border-radius: 40px;
+            box-shadow: 
+                0 30px 60px -15px rgba(0, 0, 0, 0.8),
+                0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+                0 0 40px rgba(59, 130, 246, 0.15);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .phone-container:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 
+                0 40px 80px -15px rgba(0, 0, 0, 0.9),
+                0 0 50px rgba(59, 130, 246, 0.3);
+            border-color: #2e334a;
+        }
+
+        /* Top speaker pill */
+        .phone-speaker {
+            position: absolute;
+            top: 15px;
+            width: 70px;
+            height: 18px;
+            background: #222638;
+            border-radius: 10px;
+            z-index: 10;
+        }
+
+        .phone-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 28px;
+        }
+
+        /* === PROBLEM VS SOLUTION SECTION === */
+        .section-wrapper {
+            padding: 100px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto 60px;
+        }
+
+        .vs-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: stretch;
+        }
+
+        .vs-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            backdrop-filter: blur(12px);
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .vs-card.problem {
+            border-top: 4px solid var(--red);
+        }
+
+        .vs-card.solution {
+            border-top: 4px solid var(--green);
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.03) 0%, rgba(15, 23, 42, 0.45) 100%);
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.05);
+        }
+
+        .vs-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 24px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .vs-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .vs-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+        }
+
+        .vs-item.bad {
+            color: #f1f5f9;
+        }
+
+        .vs-item.good {
+            color: #f1f5f9;
+        }
+
+        .vs-icon-bad {
+            color: var(--red);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 2px;
+        }
+
+        .vs-icon-good {
+            color: var(--green);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 2px;
+        }
+
+        /* === INTERACTIVE SIMULATOR SECTION === */
+        .simulator-section {
+            background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-dark-alt) 50%, var(--bg-dark) 100%);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .simulator-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .sim-control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .sim-title {
+            font-size: 2.3rem;
+            color: #fff;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .sim-desc {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+        }
+
+        .sim-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .sim-tab-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 16px 20px;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sim-tab-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--primary-glow);
+            color: #fff;
+        }
+
+        .sim-tab-btn.active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.03));
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+        }
+
+        .sim-tab-btn span.label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+        }
+        
+        .sim-tab-btn.active span.label {
+            color: var(--accent);
+        }
+
+        /* simulated smartphone menu screen styling */
+        .sim-phone-wrapper {
+            display: flex;
+            justify-content: center;
+        }
+
+        .sim-phone-body {
+            width: 290px;
+            height: 570px;
+            background: #faf6f0; /* elegant light-cream café bg for the customer menu simulation */
+            border: 10px solid #222638;
+            border-radius: 36px;
+            box-shadow: var(--shadow-premium);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: #4a2c11;
+            position: relative;
+            font-family: 'Outfit', sans-serif;
+            transition: var(--transition-smooth);
+        }
+
+        /* simulated teleprompter banner */
+        .sim-teleprompter {
+            background: #1e1208;
+            color: #f5eedc;
+            padding: 8px;
+            font-size: 0.75rem;
+            text-align: center;
+            font-style: italic;
+            border-bottom: 1.5px solid var(--accent);
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sim-tele-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: scroll-text 10s linear infinite;
+        }
+
+        @keyframes scroll-text {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+
+        .sim-menu-header {
+            padding: 16px;
+            text-align: center;
+            background: #fff;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sim-menu-logo {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid #d59f62;
+        }
+
+        .sim-menu-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1e1208;
+        }
+
+        .sim-menu-categories {
+            display: flex;
+            gap: 8px;
+            padding: 10px 14px;
+            overflow-x: auto;
+            background: #fff;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .sim-cat-pill {
+            background: #f3ece4;
+            color: #4a2c11;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .sim-cat-pill.active {
+            background: #4a2c11;
+            color: #fff;
+        }
+
+        .sim-menu-content {
+            padding: 14px;
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        /* Ron assistant suggestion bubble */
+        .sim-assistant-bubble {
+            background: #1e1208;
+            color: #f5eedc;
+            border-radius: 16px;
+            padding: 12px;
+            font-size: 0.8rem;
+            line-height: 1.35;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-left: 3px solid var(--accent);
+            display: none;
+            animation: slideUpSim 0.4s ease forwards;
+        }
+
+        @keyframes slideUpSim {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sim-menu-item {
+            background: #fff;
+            border-radius: 14px;
+            padding: 12px;
+            box-shadow: 0 3px 8px rgba(69, 39, 10, 0.05);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border: 1px solid rgba(0,0,0,0.03);
+            transition: var(--transition-smooth);
+        }
+
+        .sim-item-info {
+            flex: 1;
+        }
+
+        .sim-item-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #1e1208;
+            margin-bottom: 2px;
+            transition: var(--transition-fast);
+        }
+
+        .sim-item-desc {
+            font-size: 0.7rem;
+            color: #6d543f;
+            line-height: 1.3;
+            margin-bottom: 6px;
+        }
+
+        .sim-item-price {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #c48d49;
+        }
+
+        .sim-item-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            display: none; /* toggled via JS */
+            animation: fadeInSim 0.3s ease;
+        }
+
+        @keyframes fadeInSim {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .sim-cart-fab {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background: linear-gradient(135deg, #c48d49, #4a2c11);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            font-size: 1rem;
+        }
+
+        /* === FEATURES GRID === */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 35px;
+            border-radius: 20px;
+            transition: var(--transition-smooth);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            background: var(--bg-dark-alt);
+            border-color: var(--primary-glow);
+            box-shadow: 0 15px 35px rgba(59, 130, 246, 0.1);
+        }
+
+        .feature-card:hover .feat-icon-box {
+            background: var(--primary);
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        .feat-icon-box {
+            width: 55px;
+            height: 55px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            transition: var(--transition-smooth);
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            color: #fff;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        /* === COMPARISON MATRIX === */
+        .comp-table-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            margin-top: 20px;
+        }
+
+        .comp-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .comp-table th, .comp-table td {
+            padding: 22px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comp-table th {
+            background: rgba(15, 23, 42, 0.5);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .comp-table th.highlight, .comp-table td.highlight {
+            background: rgba(59, 130, 246, 0.04);
+            border-left: 1px solid rgba(59, 130, 246, 0.1);
+            border-right: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .comp-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comp-text-main {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .comp-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .comp-badge.yes { color: var(--green); }
+        .comp-badge.no { color: var(--red); }
+        .comp-badge.partial { color: var(--accent); }
+
+        /* === EMOTIONAL GREEN SECTION === */
+        .emotional-highlight {
+            background: linear-gradient(135deg, #0f2712 0%, #061508 100%);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 30px;
+            padding: 60px 40px;
+            text-align: center;
+            margin: 80px 24px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.03);
+        }
+
+        .emotional-highlight p {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 500;
+            line-height: 1.4;
+            max-width: 800px;
+            margin: 0 auto;
+            color: #fff;
+            font-style: italic;
+        }
+
+        .emotional-highlight p strong {
+            color: var(--accent);
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+        }
+
+        /* === FAQ SECTION === */
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+
+        .faq-item:hover {
+            border-color: var(--border-color-hover);
+        }
+
+        .faq-trigger {
+            width: 100%;
+            padding: 22px 28px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .faq-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            transition: var(--transition-fast);
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .faq-inner {
+            padding: 0 28px 22px;
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+            line-height: 1.6;
+        }
+
+        /* === CTA BANNER === */
+        .cta-banner {
+            background: linear-gradient(135deg, #0d122c 0%, #060813 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 80px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-premium);
+        }
+
+        .cta-banner .glow-blob {
+            top: -50%;
+            left: 30%;
+        }
+
+        .cta-banner h2 {
+            font-size: 2.6rem;
+            color: #fff;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .cta-banner p {
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            max-width: 600px;
+            margin: 0 auto 35px;
+        }
+
+        /* === FOOTER === */
+        footer {
+            background: #04050a;
+            border-top: 1px solid var(--border-color);
+            padding: 60px 24px 40px;
+            color: var(--text-muted);
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-info h4 {
+            color: #fff;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-info p {
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            max-width: 320px;
+            color: var(--text-secondary);
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 12px;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: var(--transition-fast);
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        .footer-column h5 {
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .footer-column ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-column ul a {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            transition: var(--transition-fast);
+        }
+
+        .footer-column ul a:hover {
+            color: #fff;
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        /* === FLOATING CONTACTS === */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #25D366;
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(37, 211, 102, 0.4);
+            z-index: 999;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 15px 30px rgba(37, 211, 102, 0.6);
+        }
+
+        .whatsapp-float svg {
+            width: 30px;
+            height: 30px;
+            fill: currentColor;
+        }
+
+        .whatsapp-tooltip {
+            position: fixed;
+            bottom: 40px;
+            right: 105px;
+            background: #111424;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-premium);
+            z-index: 998;
+            opacity: 0;
+            transform: translateX(15px);
+            transition: var(--transition-smooth);
+            pointer-events: none;
+        }
+
+        .whatsapp-tooltip.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* === RESPONSIVE LAYOUTS === */
+        @media (max-width: 1024px) {
+            .hero-title {
+                font-size: 2.8rem;
+            }
+            .vs-container {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            .simulator-layout {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            .features-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none; /* simple hidden nav for mobile */
+            }
+            .hero {
+                padding-top: 130px;
+            }
+            .hero-title {
+                font-size: 2.2rem;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .comp-table th:nth-child(2),
+            .comp-table td:nth-child(2) {
+                display: none; /* hide simple pdf comparison for size in mobile */
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FLOATING BLOW DECORATIONS -->
+    <div class="glow-blob" style="top: 15%; left: -10%;"></div>
+    <div class="glow-blob-accent" style="top: 40%; right: -5%;"></div>
+
+    <!-- NAVBAR HEADER -->
+    <header id="mainHeader">
+        <div class="nav-container">
+            <div class="logo-wrap">
+                <img src="img/menuclicklogo.png" alt="MenuClick Logo">
+                <span class="logo-text">MenuClick</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#problema" class="nav-link">El Problema</a>
+                <a href="#simulador" class="nav-link">Simulador</a>
+                <a href="#servicios" class="nav-link">¿Qué Ofrecemos?</a>
+                <a href="#faq" class="nav-link">Preguntas Frecuentes</a>
+                <a href="https://wa.me/5491123140119?text=Hola,%20quiero%20conocer%20mas%20sobre%20MenuClick%20para%20mi%20local" target="_blank" class="nav-cta">Probar Demo</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="badge-new">★ Cartas Inteligentes 2026</div>
+        <h1 class="hero-title">La Carta Digital de tu Restaurante, <span>Diseñada para Vender Más</span></h1>
+        <p class="hero-subtitle">
+            Dile adiós a los PDFs pesados y QR comunes. MenuClick le ofrece a tus clientes fotos increíbles, velocidad instantánea y un mozo digital integrado.
+        </p>
+        
+        <div class="hero-actions">
+            <a href="https://wa.me/5491123140119?text=Hola,%20quiero%20conocer%20mas%20sobre%20MenuClick%20para%20mi%20local" target="_blank" class="btn-gradient">
+                Quiero Mi Demo Gratis
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </a>
+            <a href="#simulador" class="btn-outline">Ver Simulador en Vivo</a>
+        </div>
+
+        <!-- Sleek Live Interactive Mockup / Video Frame with Toggle -->
+        <div class="phone-container-wrap" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 15px;">
+            <!-- Toggle Control -->
+            <div style="display: flex; background: rgba(255,255,255,0.05); padding: 4px; border-radius: 30px; border: 1px solid var(--border-color); gap: 4px; z-index: 10;">
+                <button class="btn-toggle" id="btnHeroVideo" onclick="setHeroMode('video')" style="background: transparent; color: var(--text-secondary); border: none; padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: var(--transition-fast);">
+                    🎥 Video
+                </button>
+                <button class="btn-toggle active" id="btnHeroLive" onclick="setHeroMode('live')" style="background: var(--primary); color: white; border: none; padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: var(--transition-fast);">
+                    🌐 Carta en Vivo
+                </button>
+            </div>
+            
+            <div class="phone-container">
+                <div class="phone-speaker"></div>
+                <!-- video by default (hidden) -->
+                <video class="phone-video" autoplay muted loop playsinline id="heroVideo" style="display: none; width: 100%; height: 100%; object-fit: cover;">
+                    <source src="menuvideo.mp4" type="video/mp4">
+                    <source src="prueva2.mp4" type="video/mp4">
+                    Tu navegador no soporta reproducción de video.
+                </video>
+                <!-- iframe for live site (visible by default) -->
+                <iframe id="heroIframe" src="https://tilo-restocafe.github.io/cartaaguero/" style="display: block; width: 100%; height: 100%; border: none; border-radius: 28px; background: #070913;" referrerpolicy="no-referrer"></iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROBLEM VS SOLUTION -->
+    <section class="section-wrapper" id="problema">
+        <h2 class="section-title">¿Cómo es la Experiencia de tu Cliente?</h2>
+        <p class="section-subtitle">
+            Muchos restaurantes creen tener una carta digital por subir un PDF a un QR, pero la realidad es otra.
+        </p>
+
+        <div class="vs-container">
+            <!-- Problem Card -->
+            <div class="vs-card problem">
+                <h3>
+                    <span style="font-size: 1.5rem;">❌</span>
+                    El QR Tradicional o PDF
+                </h3>
+                <ul class="vs-list">
+                    <li class="vs-item bad">
+                        <span class="vs-icon-bad">●</span>
+                        <div>
+                            <strong>Lento y pesado:</strong> Demora en cargar si hay poca señal, haciendo esperar al cliente.
+                        </div>
+                    </li>
+                    <li class="vs-item bad">
+                        <span class="vs-icon-bad">●</span>
+                        <div>
+                            <strong>Incómodo de leer:</strong> Requiere hacer "zoom in/out" continuamente en pantallas pequeñas.
+                        </div>
+                    </li>
+                    <li class="vs-item bad">
+                        <span class="vs-icon-bad">●</span>
+                        <div>
+                            <strong>Muda y sin fotos:</strong> No muestra la comida. Obliga al cliente a adivinar cómo se ve el plato.
+                        </div>
+                    </li>
+                    <li class="vs-item bad">
+                        <span class="vs-icon-bad">●</span>
+                        <div>
+                            <strong>Estático:</strong> Imposible actualizar precios al instante si se acaba un ingrediente.
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Solution Card -->
+            <div class="vs-card solution">
+                <h3>
+                    <span style="font-size: 1.5rem;">🔥</span>
+                    El Efecto MenuClick
+                </h3>
+                <ul class="vs-list">
+                    <li class="vs-item good">
+                        <span class="vs-icon-good">●</span>
+                        <div>
+                            <strong>Velocidad relámpago:</strong> Carga al instante sin descargas, optimizado para señal baja.
+                        </div>
+                    </li>
+                    <li class="vs-item good">
+                        <span class="vs-icon-good">●</span>
+                        <div>
+                            <strong>100% Adaptativo:</strong> Diseñado exclusivamente para celulares, letra legible y botones cómodos.
+                        </div>
+                    </li>
+                    <li class="vs-item good">
+                        <span class="vs-icon-good">●</span>
+                        <div>
+                            <strong>Fotos que antojan:</strong> Imágenes hermosas y reales de tus platos. La comida entra por los ojos.
+                        </div>
+                    </li>
+                    <li class="vs-item good">
+                        <span class="vs-icon-good">●</span>
+                        <div>
+                            <strong>Gestión en tiempo real:</strong> Cambia precios y platos del día desde tu celular en 5 segundos.
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE SIMULATOR SECTION -->
+    <section class="simulator-section" id="simulador">
+        <div class="section-wrapper">
+            <div class="simulator-layout">
+                <!-- Controls and Text -->
+                <div class="sim-control-panel">
+                    <div class="badge-new" style="background: rgba(59, 130, 246, 0.15); border-color: var(--primary); color: var(--primary);">Prueba la experiencia</div>
+                    <h2 class="sim-title">Toca el Panel y Simula la Carta de tus Clientes</h2>
+                    
+                    <!-- Simulated controls panel (hidden by default since we show live iframe first) -->
+                    <div id="simControls" style="display: none; flex-direction: column; gap: 20px;">
+                        <p class="sim-desc">
+                            Interactúa con los botones de abajo para simular cómo un cliente cambia el idioma de la carta de forma inteligente o activa las recomendaciones sugeridas por el Mozo Digital "Ron".
+                        </p>
+                        <div class="sim-tabs">
+                            <!-- Tab Spanish -->
+                            <button class="sim-tab-btn active" onclick="setSimLanguage('es', this)">
+                                <span class="label">Idioma original</span>
+                                <strong>Español (ES)</strong>
+                            </button>
+                            <!-- Tab English -->
+                            <button class="sim-tab-btn" onclick="setSimLanguage('en', this)">
+                                <span class="label">Traducción IA</span>
+                                <strong>Inglés (EN)</strong>
+                            </button>
+                            <!-- Tab Portuguese -->
+                            <button class="sim-tab-btn" onclick="setSimLanguage('pt', this)">
+                                <span class="label">Traducción IA</span>
+                                <strong>Portugués (PT)</strong>
+                            </button>
+                            <!-- Tab Mozo Ron -->
+                            <button class="sim-tab-btn" onclick="toggleSimRon(this)">
+                                <span class="label">Mozo Digital</span>
+                                <strong id="mozoLabel">Activar Mozo "Ron" 🤖</strong>
+                            </button>
+                        </div>
+
+                        <div style="margin-top: 5px;">
+                            <button class="btn-gradient" onclick="toggleSimPhotos(this)" style="padding: 10px 22px; font-size: 0.9rem;">
+                                📸 <span id="photoToggleText">Mostrar Fotos de Platos</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live controls panel (visible by default) -->
+                    <div id="liveControls" style="display: block; animation: slideUpSim 0.4s ease forwards;">
+                        <p class="sim-desc" style="margin-bottom: 20px;">
+                            Estás viendo la <strong>carta real en vivo</strong> de Tilo Café. Puedes interactuar con ella directamente dentro del teléfono a la derecha:
+                        </p>
+                        <ul class="vs-list" style="margin-bottom: 25px; text-align: left;">
+                            <li class="vs-item good">
+                                <span class="vs-icon-good">✓</span>
+                                <div>Navega por las categorías (Cafetería, Pastelería, etc.).</div>
+                            </li>
+                            <li class="vs-item good">
+                                <span class="vs-icon-good">✓</span>
+                                <div>Prueba la traducción inteligente (Español, English, Português).</div>
+                            </li>
+                            <li class="vs-item good">
+                                <span class="vs-icon-good">✓</span>
+                                <div>Busca tus platos preferidos al instante con el buscador interactivo.</div>
+                            </li>
+                        </ul>
+                        <a href="https://tilo-restocafe.github.io/cartaaguero/" target="_blank" class="btn-gradient">
+                            Abrir Carta en Pantalla Completa
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Simulated Phone Screen with Toggle -->
+                <div class="sim-phone-wrapper" style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                    <!-- Toggle Switch -->
+                    <div style="display: flex; background: rgba(255,255,255,0.05); padding: 4px; border-radius: 30px; border: 1px solid var(--border-color); gap: 4px;">
+                        <button class="btn-toggle" id="btnShowSim" onclick="showSimulatorMode('sim')" style="background: transparent; color: var(--text-secondary); border: none; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: var(--transition-fast);">
+                            📱 Simulador
+                        </button>
+                        <button class="btn-toggle active" id="btnShowLive" onclick="showSimulatorMode('live')" style="background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: var(--transition-fast);">
+                            🌐 Carta en Vivo
+                        </button>
+                    </div>
+
+                    <!-- Simulated Phone Body -->
+                    <div class="sim-phone-body" id="simPhone" style="background: #000; padding: 0;">
+                        <!-- Simulated Content (hidden by default) -->
+                        <div id="simulatedContent" style="display: none; flex-direction: column; width: 100%; height: 100%; background: #faf6f0;">
+                            
+                            <!-- Teleprompter / Banner -->
+                            <div class="sim-teleprompter">
+                                <div class="sim-tele-text" id="simTeleText">
+                                    ¡Bienvenidos a Tilo Café Agüero 2298! Disfruta del mejor café gourmet de la ciudad.
+                                </div>
+                            </div>
+
+                            <!-- Menu Header -->
+                            <div class="sim-menu-header">
+                                <img src="img/logo10.png" class="sim-menu-logo" alt="Tilo Cafe Logo">
+                                <span class="sim-menu-title">Tilo Café</span>
+                                <span style="font-size: 0.65rem; color: #8e7a6b; background: #ebdccf; padding: 2px 8px; border-radius: 10px;" id="simTableTag">Mesa 4 - Menú Online</span>
+                            </div>
+
+                            <!-- Category pills -->
+                            <div class="sim-menu-categories">
+                                <span class="sim-cat-pill active" id="catAll">Todos</span>
+                                <span class="sim-cat-pill" id="catCoffee">Cafetería</span>
+                                <span class="sim-cat-pill" id="catFood">Pastelería</span>
+                            </div>
+
+                            <!-- Menu Content -->
+                            <div class="sim-menu-content">
+                                <!-- Ron bubble suggestion -->
+                                <div class="sim-assistant-bubble" id="ronBubble">
+                                    <strong>Ron 🤖:</strong> "¡Hola! Te recomiendo acompañar tu infusión con nuestra tarta artesanal de manzana calentita. Es la favorita de la casa."
+                                </div>
+
+                                <!-- Menu Item 1 -->
+                                <div class="sim-menu-item">
+                                    <div class="sim-item-info">
+                                        <h4 class="sim-item-name" id="item1Name">Tarta Calentita de Manzana</h4>
+                                        <p class="sim-item-desc" id="item1Desc">Tarta casera con manzanas caramelizadas y masa quebrada.</p>
+                                        <span class="sim-item-price">$3.500</span>
+                                    </div>
+                                    <img src="img/mockup-tilo.jpg" class="sim-item-img" id="item1Img">
+                                </div>
+
+                                <!-- Menu Item 2 -->
+                                <div class="sim-menu-item">
+                                    <div class="sim-item-info">
+                                        <h4 class="sim-item-name" id="item2Name">Café Espresso Premium</h4>
+                                        <p class="sim-item-desc" id="item2Desc">Doble shot de café de especialidad con notas achocolatadas.</p>
+                                        <span class="sim-item-price">$2.100</span>
+                                    </div>
+                                    <img src="img/hero.jpg" class="sim-item-img" id="item2Img">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Iframe (visible by default) -->
+                        <iframe id="liveIframe" src="https://tilo-restocafe.github.io/cartaaguero/" style="display: block; width: 100%; height: 100%; border: none; border-radius: 26px;" referrerpolicy="no-referrer"></iframe>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- KEY FEATURES / WHAT WE OFFER -->
+    <section class="section-wrapper" id="servicios">
+        <h2 class="section-title">El Sistema Completo de MenuClick</h2>
+        <p class="section-subtitle">
+            Todo lo necesario para digitalizar la atención en mesa y aumentar tus ventas sin complicaciones técnicas.
+        </p>
+
+        <div class="features-grid">
+            <!-- Feature 1 -->
+            <div class="feature-card">
+                <div class="feat-icon-box">⚡</div>
+                <h3>Carga en Milisegundos</h3>
+                <p>Nuestras cartas son livianas y eficientes. Cargarán en el celular del cliente al instante, incluso con señal 3G débil.</p>
+            </div>
+            <!-- Feature 2 -->
+            <div class="feature-card">
+                <div class="feat-icon-box">📸</div>
+                <h3>Fotografías que Antojan</h3>
+                <p>Mostramos platos hermosos y reales. Los clientes no eligen a ciegas, lo que incrementa el ticket promedio hasta un 30%.</p>
+            </div>
+            <!-- Feature 3 -->
+            <div class="feature-card">
+                <div class="feat-icon-box">🌍</div>
+                <h3>Traductor en 3 Idiomas</h3>
+                <p>Traducción automática por IA. Ideal para turistas. Español, Inglés y Portugués integrados sin errores manuales.</p>
+            </div>
+            <!-- Feature 4 -->
+            <div class="feature-card">
+                <div class="feat-icon-box">🤖</div>
+                <h3>Mozo Digital "Ron"</h3>
+                <p>Nuestra inteligencia artificial saluda al cliente, sugiere el plato del día o promociones directamente en la pantalla de su móvil.</p>
+            </div>
+            <!-- Feature 5 -->
+            <div class="feature-card">
+                <div class="feat-icon-box">🛠️</div>
+                <h3>Panel de Control Autogestionable</h3>
+                <p>Un panel simple desde tu celular para cambiar precios, platos agotados, subir fotos y controlar la carta en tiempo real.</p>
+            </div>
+            <!-- Feature 6 -->
+            <div class="feature-card">
+                <div class="feat-icon-box">📋</div>
+                <h3>QR Personalizado e Impresión</h3>
+                <p>Te entregamos los códigos QR listos con tu logotipo para colocar en mesas, vidrieras, imanes o folletos del local.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMPARISON TABLE SECTION -->
+    <section class="section-wrapper" id="comparativa">
+        <h2 class="section-title">La Diferencia Real</h2>
+        <p class="section-subtitle">
+            Compara objetivamente lo que ofrece una carta en PDF o un QR convencional frente a la experiencia MenuClick.
+        </p>
+
+        <div class="comp-table-wrapper">
+            <table class="comp-table">
+                <thead>
+                    <tr>
+                        <th>Función / Experiencia</th>
+                        <th>Menú PDF Común</th>
+                        <th>Web QR Genérica</th>
+                        <th class="highlight">MenuClick Premium</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="comp-text-main">Carga Ultra Rápida</td>
+                        <td><span class="comp-badge no">❌ Lento (10+ seg)</span></td>
+                        <td><span class="comp-badge partial">⚠️ Regular</span></td>
+                        <td class="highlight"><span class="comp-badge yes">✓ Instantáneo (&lt;1s)</span></td>
+                    </tr>
+                    <tr>
+                        <td class="comp-text-main">Fotos de Platos</td>
+                        <td><span class="comp-badge no">❌ Difíciles de ver</span></td>
+                        <td><span class="comp-badge partial">⚠️ Opcionales</span></td>
+                        <td class="highlight"><span class="comp-badge yes">✓ Grandes y reales</span></td>
+                    </tr>
+                    <tr>
+                        <td class="comp-text-main">Traductor Turistas</td>
+                        <td><span class="comp-badge no">❌ No tiene</span></td>
+                        <td><span class="comp-badge no">❌ No tiene</span></td>
+                        <td class="highlight"><span class="comp-badge yes">✓ Español, EN, PT</span></td>
+                    </tr>
+                    <tr>
+                        <td class="comp-text-main">Sugerencias del Chef ("Ron")</td>
+                        <td><span class="comp-badge no">❌ No tiene</span></td>
+                        <td><span class="comp-badge no">❌ No tiene</span></td>
+                        <td class="highlight"><span class="comp-badge yes">✓ Mozo Digital integrado</span></td>
+                    </tr>
+                    <tr>
+                        <td class="comp-text-main">Actualización de Precios</td>
+                        <td><span class="comp-badge no">❌ Requiere rehacer PDF</span></td>
+                        <td><span class="comp-badge partial">⚠️ Lento desde PC</span></td>
+                        <td class="highlight"><span class="comp-badge yes">✓ Instantáneo en celular</span></td>
+                    </tr>
+                    <tr>
+                        <td class="comp-text-main">Lectura Cómoda (Sin Zoom)</td>
+                        <td><span class="comp-badge no">❌ Incómodo en PDF</span></td>
+                        <td><span class="comp-badge partial">⚠️ Regular</span></td>
+                        <td class="highlight"><span class="comp-badge yes">✓ 100% Adaptado a Celulares</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- EMOTIONAL QUOTE HIGHLIGHT -->
+    <div class="emotional-highlight">
+        <p>
+            "Tu carta no es solo una lista de precios. Es tu primera impresión, tu mejor vendedor y lo que hace que el cliente diga: <strong>'Hoy acá quiero comer'</strong>."
+        </p>
+    </div>
+
+    <!-- FAQ SECTION -->
+    <section class="section-wrapper" id="faq">
+        <h2 class="section-title">Preguntas Frecuentes</h2>
+        <p class="section-subtitle">
+            Resolvemos las dudas más comunes sobre la implementación de MenuClick.
+        </p>
+
+        <div class="faq-container">
+            <!-- FAQ 1 -->
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    ¿El cliente debe descargar alguna aplicación?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-content">
+                    <div class="faq-inner">
+                        No, en absoluto. MenuClick funciona a través de un código QR. El cliente solo lo escanea con la cámara de su celular y el menú se abrirá en su navegador favorito (Chrome, Safari, etc.) instantáneamente, sin descargas ni registros.
+                    </div>
+                </div>
+            </div>
+            <!-- FAQ 2 -->
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    ¿Cómo hago para actualizar los precios o el menú?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-content">
+                    <div class="faq-inner">
+                        Te entregamos un acceso propietario exclusivo. A través de un simple panel web al que ingresas con contraseña desde tu celular, puedes actualizar el nombre del plato, el precio, habilitarlo/deshabilitarlo, o cambiar las sugerencias de Ron en 5 segundos.
+                    </div>
+                </div>
+            </div>
+            <!-- FAQ 3 -->
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    ¿Qué pasa si mi local se queda sin Wi-Fi?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-content">
+                    <div class="faq-inner">
+                        Como no es un PDF pesado, la carta de MenuClick está extremadamente optimizada. Tus clientes pueden cargarla rápidamente usando su propia red de datos móviles (3G, 4G o 5G) sin consumir prácticamente nada de su saldo de internet.
+                    </div>
+                </div>
+            </div>
+            <!-- FAQ 4 -->
+            <div class="faq-item">
+                <button class="faq-trigger" onclick="toggleFaq(this)">
+                    ¿Tienen demo de prueba?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-content">
+                    <div class="faq-inner">
+                        ¡Sí! Ofrecemos crear una demostración personalizada con el menú de tu local para que veas exactamente cómo lucirá. La demo es completamente sin compromiso. Solo escríbenos por WhatsApp y la preparamos.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CALL TO ACTION -->
+    <section class="section-wrapper">
+        <div class="cta-banner">
+            <div class="glow-blob"></div>
+            <h2>Tus Platos Son de Primera Calidad.<br>Tu Carta Debería Estar a la Altura.</h2>
+            <p>Empieza hoy a ofrecer una experiencia premium a tus clientes gastronómicos. Pide tu prueba gratis por WhatsApp.</p>
+            <a href="https://wa.me/5491123140119?text=Hola,%20quiero%20conocer%20mas%20sobre%20MenuClick%20para%20mi%20local" target="_blank" class="btn-gradient">
+                Probar Demo Personalizada Gratis
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            </a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-info">
+                <h4>MenuClick</h4>
+                <p>Diseñamos herramientas digitales e interactivas pensadas exclusivamente para elevar la experiencia gastronómica y las ventas en tu local.</p>
+                <div class="footer-socials">
+                    <a href="https://www.instagram.com/menuclick99/" target="_blank" class="social-link">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.444-.048-3.298c-.04-.851-.175-1.433-.372-1.941a3.926 3.926 0 0 0-.923-1.417A3.911 3.911 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.999 0h.002zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.478 2.478 0 0 1-.92-.598 2.48 2.48 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233 0-2.136.008-2.388.046-3.231.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92.28-.28.546-.453.92-.598.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045v.002zm4.988 1.302a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92zm-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217zm0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334z"/></svg>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="footer-column">
+                <h5>Secciones</h5>
+                <ul>
+                    <li><a href="#problema">El Problema</a></li>
+                    <li><a href="#simulador">Simulador</a></li>
+                    <li><a href="#servicios">Características</a></li>
+                    <li><a href="#comparativa">Comparativa</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h5>Contacto</h5>
+                <ul>
+                    <li>Soporte: menuclick99@gmail.com</li>
+                    <li>WhatsApp: +54 9 11 2314-0119</li>
+                    <li>Buenos Aires, Argentina</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 MenuClick. Todos los derechos reservados.</p>
+            <p>Tecnología Gastronómica Inteligente</p>
+        </div>
+    </footer>
+
+    <!-- FLOATING CONTACT BUTTON -->
+    <a class="whatsapp-float" href="https://wa.me/5491123140119?text=Hola,%20quiero%20conocer%20mas%20sobre%20MenuClick%20para%20mi%20local" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M12.012 2c-5.506 0-9.988 4.482-9.988 9.988 0 1.758.459 3.475 1.332 4.996l-1.356 4.96 5.088-1.332a9.92 9.92 0 0 0 4.924 1.308h.004c5.502 0 9.98-4.478 9.984-9.984a9.94 9.94 0 0 0-9.988-9.936zm4.55 14.157c-.248.694-1.222 1.306-1.684 1.396-.464.092-1.07.13-1.686-.067-.394-.127-.925-.333-1.572-.612-2.756-1.185-4.526-3.98-4.665-4.167-.137-.184-1.085-1.442-1.085-2.75 0-1.31.686-1.954.93-2.22.244-.267.533-.332.71-.332.176 0 .354.004.51.012.164.008.384-.031.597.478.22.527.755 1.84.82 1.97.067.134.11.29.02.467-.09.18-.137.29-.271.446-.134.157-.282.35-.403.47-.137.134-.282.282-.12.56.16.278.71 1.168 1.523 1.892.65.578 1.196.936 1.488 1.077.29.141.458.118.625-.07.168-.19.72-.832.912-1.116.19-.286.38-.236.637-.142.258.094 1.637.773 1.917.914.282.14.47.212.537.33.067.117.067.682-.18 1.376z"/></a href="https://wa.me/5491123140119">
+    <div class="whatsapp-tooltip" id="wsTooltip">¿Tienes dudas? Escríbenos</div>
+
+    <!-- JS SCRIPTS FOR SIMULATOR AND ACCORDIONS -->
+    <script>
+        // Smooth scrolling scrolled header effect
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('mainHeader');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Trigger WhatsApp Tooltip after 3 seconds
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const tooltip = document.getElementById('wsTooltip');
+                if (tooltip) tooltip.classList.add('visible');
+            }, 3000);
+        });
+
+        // FAQ accordion toggle
+        function toggleFaq(btn) {
+            const item = btn.parentElement;
+            const content = btn.nextElementSibling;
+            
+            // Toggle active state
+            if (item.classList.contains('active')) {
+                item.classList.remove('active');
+                content.style.maxHeight = null;
+            } else {
+                // Close other faqs first
+                document.querySelectorAll('.faq-item').forEach(el => {
+                    el.classList.remove('active');
+                    el.querySelector('.faq-content').style.maxHeight = null;
+                });
+                
+                item.classList.add('active');
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+
+        // Interactive simulator translations database
+        const translations = {
+            es: {
+                tele: "¡Bienvenidos a Tilo Café Agüero 2298! Disfruta del mejor café gourmet de la ciudad.",
+                item1: "Tarta Calentita de Manzana",
+                desc1: "Tarta casera con manzanas caramelizadas y masa quebrada.",
+                item2: "Café Espresso Premium",
+                desc2: "Doble shot de café de especialidad con notas achocolatadas.",
+                table: "Mesa 4 - Menú Online"
+            },
+            en: {
+                tele: "Welcome to Tilo Café Agüero 2298! Enjoy the best gourmet coffee in town.",
+                item1: "Warm Apple Pie",
+                desc1: "Homemade pie with caramelized apples and shortcrust pastry.",
+                item2: "Premium Espresso Coffee",
+                desc2: "Double shot of specialty coffee with chocolate notes.",
+                table: "Table 4 - Menu Online"
+            },
+            pt: {
+                tele: "Bem-vindo ao Tilo Café Agüero 2298! Desfrute do melhor café gourmet da cidade.",
+                item1: "Torta de Maçã Quentinha",
+                desc1: "Torta caseira com maçãs caramelizadas e massa podre.",
+                item2: "Café Espresso Premium",
+                desc2: "Dose dupla de café especial com notas de chocolate.",
+                table: "Mesa 4 - Cardápio Online"
+            }
+        };
+
+        let currentLang = 'es';
+        let isRonActive = false;
+        let isPhotosActive = false;
+
+        function setSimLanguage(lang, btn) {
+            currentLang = lang;
+            
+            // Set active button styles
+            const buttons = btn.parentElement.querySelectorAll('.sim-tab-btn');
+            buttons.forEach(b => {
+                if (b !== btn && b.id !== 'mozoLabel' && b.innerText.indexOf('Mozo') === -1) {
+                    b.classList.remove('active');
+                }
+            });
+            if (btn.id !== 'mozoLabel') {
+                btn.classList.add('active');
+            }
+
+            // Update texts in the simulator with translation transition
+            const phone = document.getElementById('simPhone');
+            phone.style.opacity = 0.8;
+            
+            setTimeout(() => {
+                document.getElementById('simTeleText').innerText = translations[lang].tele;
+                document.getElementById('item1Name').innerText = translations[lang].item1;
+                document.getElementById('item1Desc').innerText = translations[lang].desc1;
+                document.getElementById('item2Name').innerText = translations[lang].item2;
+                document.getElementById('item2Desc').innerText = translations[lang].desc2;
+                document.getElementById('simTableTag').innerText = translations[lang].table;
+                phone.style.opacity = 1;
+            }, 150);
+
+            // Translate Ron suggestions text if active
+            if (isRonActive) {
+                updateRonText(lang);
+            }
+        }
+
+        function toggleSimRon(btn) {
+            isRonActive = !isRonActive;
+            const bubble = document.getElementById('ronBubble');
+            
+            if (isRonActive) {
+                btn.classList.add('active');
+                btn.querySelector('strong').innerText = 'Desactivar Mozo "Ron" ❌';
+                bubble.style.display = 'block';
+                updateRonText(currentLang);
+            } else {
+                btn.classList.remove('active');
+                btn.querySelector('strong').innerText = 'Activar Mozo "Ron" 🤖';
+                bubble.style.display = 'none';
+            }
+        }
+
+        function updateRonText(lang) {
+            const bubble = document.getElementById('ronBubble');
+            if (lang === 'en') {
+                bubble.innerHTML = '<strong>Ron 🤖:</strong> "Hello! I highly recommend trying our warm, homemade apple pie today. It\'s our absolute house favorite!"';
+            } else if (lang === 'pt') {
+                bubble.innerHTML = '<strong>Ron 🤖:</strong> "Olá! Recomendo vivamente que experimente hoje a nossa torta de maçã caseira quentinha. É a favorita da casa!"';
+            } else {
+                bubble.innerHTML = '<strong>Ron 🤖:</strong> "¡Hola! Te recomiendo acompañar tu infusión con nuestra tarta artesanal de manzana calentita. Es la favorita de la casa."';
+            }
+        }
+
+        function toggleSimPhotos(btn) {
+            isPhotosActive = !isPhotosActive;
+            const img1 = document.getElementById('item1Img');
+            const img2 = document.getElementById('item2Img');
+            const toggleText = document.getElementById('photoToggleText');
+            
+            if (isPhotosActive) {
+                img1.style.display = 'block';
+                img2.style.display = 'block';
+                toggleText.innerText = 'Ocultar Fotos de Platos';
+                btn.style.background = 'linear-gradient(135deg, var(--accent), var(--accent-dark))';
+                btn.style.color = '#000';
+            } else {
+                img1.style.display = 'none';
+                img2.style.display = 'none';
+                toggleText.innerText = 'Mostrar Fotos de Platos';
+                btn.style.background = 'linear-gradient(135deg, var(--primary), var(--primary-dark))';
+                btn.style.color = '#fff';
+            }
+        function setHeroMode(mode) {
+            const video = document.getElementById('heroVideo');
+            const iframe = document.getElementById('heroIframe');
+            const btnVideo = document.getElementById('btnHeroVideo');
+            const btnLive = document.getElementById('btnHeroLive');
+            
+            if (mode === 'live') {
+                video.style.display = 'none';
+                iframe.style.display = 'block';
+                if (!iframe.src) {
+                    iframe.src = "https://tilo-restocafe.github.io/cartaaguero/";
+                }
+                btnLive.classList.add('active');
+                btnVideo.classList.remove('active');
+                btnLive.style.background = 'var(--primary)';
+                btnLive.style.color = 'white';
+                btnVideo.style.background = 'transparent';
+                btnVideo.style.color = 'var(--text-secondary)';
+            } else {
+                video.style.display = 'block';
+                iframe.style.display = 'none';
+                btnVideo.classList.add('active');
+                btnLive.classList.remove('active');
+                btnVideo.style.background = 'var(--primary)';
+                btnVideo.style.color = 'white';
+                btnLive.style.background = 'transparent';
+                btnLive.style.color = 'var(--text-secondary)';
+            }
+        }
+
+        function showSimulatorMode(mode) {
+            const simulatedContent = document.getElementById('simulatedContent');
+            const liveIframe = document.getElementById('liveIframe');
+            const btnShowSim = document.getElementById('btnShowSim');
+            const btnShowLive = document.getElementById('btnShowLive');
+            const simControls = document.getElementById('simControls');
+            const liveControls = document.getElementById('liveControls');
+
+            if (mode === 'live') {
+                simulatedContent.style.display = 'none';
+                liveIframe.style.display = 'block';
+                if (!liveIframe.src) {
+                    liveIframe.src = "https://tilo-restocafe.github.io/cartaaguero/";
+                }
+                btnShowLive.classList.add('active');
+                btnShowSim.classList.remove('active');
+                btnShowLive.style.background = 'var(--primary)';
+                btnShowLive.style.color = 'white';
+                btnShowSim.style.background = 'transparent';
+                btnShowSim.style.color = 'var(--text-secondary)';
+                
+                simControls.style.display = 'none';
+                liveControls.style.display = 'block';
+            } else {
+                simulatedContent.style.display = 'flex';
+                liveIframe.style.display = 'none';
+                btnShowSim.classList.add('active');
+                btnShowLive.classList.remove('active');
+                btnShowSim.style.background = 'var(--primary)';
+                btnShowSim.style.color = 'white';
+                btnShowLive.style.background = 'transparent';
+                btnShowLive.style.color = 'var(--text-secondary)';
+                
+                simControls.style.display = 'flex';
+                liveControls.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
